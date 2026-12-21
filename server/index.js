@@ -50,7 +50,14 @@ app.use(cors({
     : process.env.NODE_ENV === 'production' ? false : true,
   credentials: true,
 }));
-app.use(helmet({ crossOriginResourcePolicy: false }));
+app.use(helmet({
+  crossOriginResourcePolicy: false,
+  contentSecurityPolicy: {
+    directives: {
+      imgSrc: ["'self'", 'data:', 'https:'],
+    },
+  },
+}));
 app.use(express.json({ limit: '1mb' }));
 app.use(rateLimit({ windowMs: 60 * 1000, max: 250 }));
 const aiRateLimit = rateLimit({ windowMs: 60 * 1000, max: 15 });
@@ -958,6 +965,22 @@ app.get('/api/admin/analytics', requireAuth, requireAdmin, async (req, res) => {
   });
 });
 
+const sanitizeAiContext = (raw) => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const cartCategories = Array.isArray(raw.cartCategories)
+    ? [...new Set(
+        raw.cartCategories
+          .filter((item) => typeof item === 'string')
+          .map((item) => item.trim().slice(0, 40))
+          .filter(Boolean),
+      )].slice(0, 10)
+    : [];
+  const rawCount = Number(raw.cartCount);
+  const cartCount = Number.isInteger(rawCount) && rawCount > 0 ? Math.min(rawCount, 999) : 0;
+  if (!cartCategories.length && cartCount === 0) return null;
+  return { cartCategories, cartCount };
+};
+
 app.post('/api/ai/conversations/:id/messages', aiRateLimit, async (req, res) => {
   const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
   if (!message || message.length > 1000) {
@@ -985,7 +1008,7 @@ app.post('/api/ai/conversations/:id/messages', aiRateLimit, async (req, res) => 
   }
   let intent;
   try {
-    intent = await getShoppingIntent(geminiApiKey, message, req.body?.context || null);
+    intent = await getShoppingIntent(geminiApiKey, message, sanitizeAiContext(req.body?.context));
   } catch (error) {
     console.error('BUO Gemini intent request failed:', error.status || error.name);
     return res.status(502).json({

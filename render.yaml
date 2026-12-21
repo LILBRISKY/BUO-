@@ -1,0 +1,36 @@
+databases:
+  - name: buo-db
+    databaseName: buo
+    user: buo
+    region: oregon
+    plan: free
+
+services:
+  - type: web
+    name: buo-web
+    runtime: docker
+    region: oregon
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerCommand: npm run start:migrate
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "5000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: buo-db
+          property: connectionString
+      # Internal Render Postgres connections in the same region run over Render's
+      # private network with self-signed TLS certs. Set to "true" if you switch
+      # to an external PostgreSQL provider with a publicly trusted certificate.
+      - key: DATABASE_SSL
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
