@@ -28,6 +28,11 @@ services:
       # to an external PostgreSQL provider with a publicly trusted certificate.
       - key: DATABASE_SSL
         value: "false"
+      # Loads the starter 13 categories / 30 products only when the products table
+      # is empty (never creates demo users, passwords, or coupons). Set to "false"
+      # once you manage your own catalog.
+      - key: IMPORT_STARTER_CATALOG
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
       - key: GEMINI_API_KEY
