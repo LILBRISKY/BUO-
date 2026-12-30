@@ -11,12 +11,14 @@ import {
   LogOut,
   MessageSquareText,
   Minus,
+  Moon,
   Plus,
   Search,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Star,
+  Sun,
   Truck,
   X,
 } from 'lucide-react'
@@ -70,7 +72,28 @@ function App() {
   ])
   const [aiOpen, setAiOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem('buoTheme')
+      if (saved === 'dark' || saved === 'light') return saved
+      return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
   const aiDragControls = useDragControls()
+
+  useEffect(() => {
+    const isDark = theme === 'dark'
+    document.documentElement.classList.toggle('dark', isDark)
+    try {
+      localStorage.setItem('buoTheme', theme)
+    } catch {
+      // Ignore storage write errors in restricted browsing modes.
+    }
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', isDark ? '#070912' : '#eef2ff')
+  }, [theme])
   const [analytics, setAnalytics] = useState({
     revenue: 0,
     orders: 0,
@@ -630,46 +653,52 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-950">
+    <div className="relative min-h-screen text-zinc-950 transition-colors duration-300 dark:text-zinc-50">
+      <div className="ambient-canvas" aria-hidden="true" />
       <header
-        className={`sticky top-0 z-40 transition-shadow duration-200 backdrop-blur-xl ${
-          isScrolled
-            ? 'bg-white/75 shadow-[0_10px_30px_-18px_rgba(24,24,27,0.22)]'
-            : 'bg-white/80'
-        }`}
+        className={`glass-nav sticky top-0 z-40 ${isScrolled ? 'glass-nav-scrolled' : ''}`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <a href="#" className="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-lg font-black text-white shadow-lg shadow-indigo-600/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-lg font-black text-white shadow-lg shadow-indigo-500/30 ring-1 ring-white/30">
               B
             </div>
             <div>
-              <p className="text-sm font-bold tracking-tight text-zinc-950">BUO</p>
-              <p className="text-xs text-zinc-500">Nigerian marketplace</p>
+              <p className="text-sm font-bold tracking-tight text-zinc-950 dark:text-white">BUO</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">Nigerian marketplace</p>
             </div>
           </a>
 
-          <nav className="hidden items-center gap-7 text-sm font-medium text-zinc-600 lg:flex">
-            <a href="#shop" className="transition-colors hover:text-indigo-600">Shop</a>
-            <a href="#deals" className="transition-colors hover:text-indigo-600">Why BUO</a>
-            <a href="#ai" className="transition-colors hover:text-indigo-600">AI shopping</a>
-            <a href="#orders" className="transition-colors hover:text-indigo-600">Orders</a>
+          <nav className="hidden items-center gap-7 text-sm font-medium text-zinc-600 dark:text-zinc-300 lg:flex">
+            <a href="#shop" className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Shop</a>
+            <a href="#deals" className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Why BUO</a>
+            <a href="#ai" className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">AI shopping</a>
+            <a href="#orders" className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Orders</a>
           </nav>
 
-          <div className="flex items-center gap-3">
-            <label className="hidden h-10 items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-600 transition focus-within:border-indigo-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-500/10 md:flex">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <label className="glass-input hidden h-10 items-center gap-2 rounded-xl px-3 text-sm text-zinc-700 transition focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/15 dark:text-zinc-100 md:flex">
               <Search size={16} className="shrink-0 text-zinc-400" />
               <input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Search the store"
                 aria-label="Search products"
-                className="w-36 bg-transparent outline-none placeholder:text-zinc-400 lg:w-44"
+                className="w-36 bg-transparent outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500 lg:w-44"
               />
             </label>
+            <button
+              type="button"
+              onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              className="glass-pill inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-zinc-700 transition hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 active:scale-95 dark:text-zinc-200 dark:hover:text-amber-300"
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
             {auth ? (
               <div className="flex items-center gap-1.5">
-                <span className="inline-flex min-h-10 items-center rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold text-zinc-800 sm:text-sm">
+                <span className="glass-pill inline-flex min-h-10 items-center rounded-xl px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-100 sm:text-sm">
                   Hi, {auth.name.split(' ')[0]}
                 </span>
                 <button
@@ -677,7 +706,7 @@ function App() {
                   onClick={handleLogout}
                   aria-label="Sign out"
                   title="Sign out"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-95"
+                  className="glass-pill inline-flex h-10 w-10 items-center justify-center rounded-xl text-zinc-600 transition hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-95 dark:text-zinc-300 dark:hover:text-white"
                 >
                   <LogOut size={16} />
                 </button>
@@ -686,107 +715,108 @@ function App() {
               <button
                 type="button"
                 onClick={() => openAuthModal('login')}
-                className="inline-flex min-h-10 items-center rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-[0.98] sm:px-4 sm:text-sm"
+                className="glass-pill inline-flex min-h-10 items-center rounded-xl px-3 text-xs font-semibold text-zinc-800 transition hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-[0.98] dark:text-zinc-100 dark:hover:text-white sm:px-4 sm:text-sm"
               >
                 Sign in
               </button>
             )}
-            <a href="#cart" aria-label={`Cart, ${cart.length} items`} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-zinc-950 px-3.5 text-sm font-semibold text-white transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 active:scale-[0.98] sm:px-4">
+            <a href="#cart" aria-label={`Cart, ${cart.length} items`} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-zinc-950 px-3.5 text-sm font-semibold text-white shadow-lg shadow-zinc-950/15 transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 sm:px-4">
               <ShoppingBag size={16} />
               <span className="hidden sm:inline">Cart</span>
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-md bg-white/15 px-1 text-xs">{cart.length}</span>
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-md bg-white/15 px-1 text-xs dark:bg-zinc-950/10">{cart.length}</span>
             </a>
           </div>
         </div>
         <div className="px-4 pb-3 sm:px-6 md:hidden">
-          <label className="flex h-10 items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-600 focus-within:border-indigo-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-500/10">
+          <label className="glass-input flex h-10 items-center gap-2 rounded-xl px-3 text-sm text-zinc-700 focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/15 dark:text-zinc-100">
             <Search size={16} className="shrink-0 text-zinc-400" />
             <input
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search the store"
               aria-label="Search products"
-              className="w-full bg-transparent outline-none placeholder:text-zinc-400"
+              className="w-full bg-transparent outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
             />
           </label>
         </div>
       </header>
 
       {notice && (
-        <div role="status" className="mx-4 mt-4 flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:mx-auto sm:max-w-7xl">
+        <div role="status" className="mx-4 mt-4 flex items-center justify-between rounded-2xl border border-amber-300/60 bg-amber-50/85 px-4 py-3 text-sm text-amber-950 shadow-sm backdrop-blur-xl dark:border-amber-400/25 dark:bg-amber-500/15 dark:text-amber-100 sm:mx-auto sm:max-w-7xl">
           <span>{notice}</span>
-          <button onClick={() => setNotice('')} aria-label="Dismiss notification" className="ml-4 rounded-lg p-2 transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+          <button onClick={() => setNotice('')} aria-label="Dismiss notification" className="ml-4 rounded-lg p-2 transition hover:bg-amber-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:hover:bg-amber-400/20">
             <X size={16} />
           </button>
         </div>
       )}
 
       <main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pt-10">
-        <section className="relative isolate overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm">
-          <div className="pointer-events-none absolute -right-16 -top-28 -z-10 h-96 w-96 rounded-full bg-indigo-100/80 blur-3xl" />
+        <section className="glass-panel relative isolate overflow-hidden rounded-[2rem]">
+          <div className="pointer-events-none absolute -right-20 -top-32 -z-10 h-96 w-96 rounded-full bg-indigo-400/25 blur-3xl dark:bg-indigo-500/30" />
+          <div className="pointer-events-none absolute -bottom-28 -left-16 -z-10 h-80 w-80 rounded-full bg-sky-300/25 blur-3xl dark:bg-cyan-500/20" />
           <div className="grid items-center gap-8 p-6 sm:p-9 lg:grid-cols-[1.15fr_0.85fr] lg:p-12">
             <div className="py-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">
+              <span className="glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
                 <Sparkles size={13} />
                 A better way to shop local
               </span>
-              <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-tight text-zinc-950 sm:text-5xl lg:text-6xl">
+              <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.06] tracking-tight text-zinc-950 dark:text-white sm:text-5xl lg:text-6xl">
                 Discover products your life deserves.
               </h1>
-              <p className="mt-5 max-w-xl text-base leading-7 text-zinc-600 sm:text-lg">
+              <p className="mt-5 max-w-xl text-base leading-7 text-zinc-600 dark:text-zinc-300 sm:text-lg">
                 From Lagos to Port Harcourt, find everyday essentials, discover great deals, and shop with confidence.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <a
                   href="#shop"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-indigo-600 px-5 font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 active:scale-[0.98]"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 font-semibold text-white shadow-lg shadow-indigo-500/30 ring-1 ring-white/25 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30 active:scale-[0.98]"
                 >
                   Shop now <ArrowRight size={16} />
                 </a>
                 <button
                   onClick={() => setAiOpen(true)}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-[0.98]"
+                  className="glass-pill inline-flex min-h-12 items-center gap-2 rounded-2xl px-6 font-semibold text-zinc-800 transition hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 active:scale-[0.98] dark:text-zinc-100 dark:hover:text-indigo-300"
                 >
                   <MessageSquareText size={16} />
                   Ask BUO AI
                 </button>
               </div>
-              <div className="mt-9 flex flex-wrap gap-x-8 gap-y-4 border-t border-zinc-200 pt-6">
+              <div className="mt-9 flex flex-wrap gap-x-8 gap-y-4 border-t border-zinc-900/10 pt-6 dark:border-white/10">
                 <div>
-                  <p className="text-xl font-semibold tracking-tight text-zinc-950">30k+</p>
-                  <p className="mt-1 text-sm text-zinc-500">happy shoppers</p>
+                  <p className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-white">30k+</p>
+                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">happy shoppers</p>
                 </div>
                 <div>
-                  <p className="text-xl font-semibold tracking-tight text-zinc-950">7 days</p>
-                  <p className="mt-1 text-sm text-zinc-500">delivery support</p>
+                  <p className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-white">7 days</p>
+                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">delivery support</p>
                 </div>
                 <div>
-                  <p className="text-xl font-semibold tracking-tight text-zinc-950">4.9/5</p>
-                  <p className="mt-1 text-sm text-zinc-500">customer rating</p>
+                  <p className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-white">4.9/5</p>
+                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">customer rating</p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-zinc-200 bg-zinc-50/80 p-4 sm:p-5">
+            <div className="rounded-3xl border border-white/60 bg-white/40 p-4 shadow-inner dark:border-white/10 dark:bg-white/[0.04] sm:p-5">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-zinc-900">Today’s picks</p>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Today’s picks</p>
+                <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-500/25 dark:text-emerald-300">
                   Up to 30% off
                 </span>
               </div>
 
               <div className="mt-4 space-y-3">
                 {recommendations.slice(0, 3).map((product) => (
-                  <div key={product.id} className="flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-3 transition hover:border-zinc-300 hover:shadow-sm">
-                    <img src={product.image} alt={product.name} className="h-16 w-16 rounded-lg bg-zinc-100 object-cover sm:h-20 sm:w-20" />
+                  <div key={product.id} className="glass-card flex items-center gap-4 rounded-2xl p-3 transition hover:-translate-y-0.5">
+                    <img src={product.image} alt={product.name} className="h-16 w-16 rounded-xl bg-zinc-100 object-cover dark:bg-zinc-800 sm:h-20 sm:w-20" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-zinc-900">{product.name}</p>
-                      <p className="mt-1 text-xs text-zinc-500">{product.category}</p>
+                      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{product.name}</p>
+                      <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{product.category}</p>
                       <div className="mt-2 flex items-center justify-between">
-                        <span className="text-base font-semibold text-zinc-950">{currency(product.price)}</span>
+                        <span className="text-base font-semibold text-zinc-950 dark:text-white">{currency(product.price)}</span>
                         <button
                           onClick={() => addToCart(product)}
-                          className="min-h-9 rounded-lg bg-indigo-50 px-3 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-[0.97]"
+                          className="min-h-9 rounded-xl bg-indigo-500/12 px-3 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-[0.97] dark:bg-indigo-400/20 dark:text-indigo-200 dark:hover:bg-indigo-400/30"
                         >
                           Add
                         </button>
@@ -795,10 +825,10 @@ function App() {
                   </div>
                 ))}
                 {recommendations.length === 0 && (
-                  <div className="flex min-h-44 flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-white px-5 text-center">
-                    <Sparkles size={20} className="text-indigo-500" />
-                    <p className="mt-3 text-sm font-medium text-zinc-800">Good finds are on the way</p>
-                    <p className="mt-1 max-w-xs text-xs leading-5 text-zinc-500">Our curated picks will appear here when the product catalog is connected.</p>
+                  <div className="flex min-h-44 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-400/40 bg-white/40 px-5 text-center dark:border-white/15 dark:bg-white/[0.03]">
+                    <Sparkles size={20} className="text-indigo-500 dark:text-indigo-400" />
+                    <p className="mt-3 text-sm font-medium text-zinc-800 dark:text-zinc-100">Good finds are on the way</p>
+                    <p className="mt-1 max-w-xs text-xs leading-5 text-zinc-500 dark:text-zinc-400">Our curated picks will appear here when the product catalog is connected.</p>
                   </div>
                 )}
               </div>
@@ -811,10 +841,10 @@ function App() {
             <button
               key={category}
               onClick={() => { setSelectedCategory(category); setPage(1) }}
-              className={`min-h-10 shrink-0 rounded-xl border px-4 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-[0.98] ${
+              className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 active:scale-[0.97] ${
                 selectedCategory === category
-                  ? 'border-zinc-950 bg-zinc-950 text-white'
-                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-950'
+                  ? 'bg-zinc-950 text-white shadow-md shadow-zinc-950/20 dark:bg-white dark:text-zinc-950 dark:shadow-white/10'
+                  : 'glass-pill text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white'
               }`}
             >
               {category}
@@ -826,10 +856,10 @@ function App() {
           <div>
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-sm font-medium text-indigo-600">The BUO edit</p>
-                <h2 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-950">Popular picks</h2>
+                <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">The BUO edit</p>
+                <h2 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-950 dark:text-white">Popular picks</h2>
               </div>
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
                 {catalogLoading
                   ? 'Finding products…'
                   : totalProducts === 0
@@ -845,7 +875,7 @@ function App() {
                 aria-label="Sort products"
                 value={sortBy}
                 onChange={(event) => { setSortBy(event.target.value); setPage(1) }}
-                className="min-h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 outline-none transition hover:border-zinc-300 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                className="glass-pill glass-select min-h-10 rounded-xl px-3 text-sm font-medium text-zinc-800 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-zinc-100"
               >
                 <option value="featured">Sort: Featured</option>
                 <option value="price-asc">Price: Low to high</option>
@@ -858,7 +888,7 @@ function App() {
                 aria-label="Filter by budget"
                 value={budgetFilter}
                 onChange={(event) => { setBudgetFilter(event.target.value); setPage(1) }}
-                className="min-h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 outline-none transition hover:border-zinc-300 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                className="glass-pill glass-select min-h-10 rounded-xl px-3 text-sm font-medium text-zinc-800 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-zinc-100"
               >
                 {BUDGET_OPTIONS.map((option) => (
                   <option key={option.id} value={option.id}>{option.label}</option>
@@ -869,7 +899,7 @@ function App() {
                 aria-label="Filter by minimum rating"
                 value={minRating}
                 onChange={(event) => { setMinRating(event.target.value); setPage(1) }}
-                className="min-h-10 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 outline-none transition hover:border-zinc-300 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                className="glass-pill glass-select min-h-10 rounded-xl px-3 text-sm font-medium text-zinc-800 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-zinc-100"
               >
                 <option value="">Any rating</option>
                 <option value="4">4.0+ stars</option>
@@ -880,10 +910,10 @@ function App() {
                 type="button"
                 aria-pressed={inStockOnly}
                 onClick={() => { setInStockOnly((current) => !current); setPage(1) }}
-                className={`min-h-10 rounded-xl border px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-[0.98] ${
+                className={`min-h-10 rounded-xl px-3.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 active:scale-[0.98] ${
                   inStockOnly
-                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                    : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
+                    ? 'border border-indigo-500/50 bg-indigo-500/15 text-indigo-700 backdrop-blur-md dark:border-indigo-400/50 dark:bg-indigo-400/20 dark:text-indigo-200'
+                    : 'glass-pill text-zinc-700 hover:text-zinc-950 dark:text-zinc-200 dark:hover:text-white'
                 }`}
               >
                 In stock only
@@ -893,7 +923,7 @@ function App() {
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="min-h-10 rounded-xl px-3 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15"
+                  className="min-h-10 rounded-xl px-3 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-500/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 dark:text-indigo-300"
                 >
                   Clear all
                 </button>
@@ -901,38 +931,38 @@ function App() {
             </div>
 
             {catalogError && !catalogLoading ? (
-              <div role="status" className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white px-6 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-500">
+              <div role="status" className="glass-panel flex min-h-72 flex-col items-center justify-center rounded-3xl px-6 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-900/5 text-zinc-500 dark:bg-white/10 dark:text-zinc-300">
                   <ShoppingBag size={21} />
                 </div>
-                <h3 className="mt-4 text-base font-semibold text-zinc-900">The catalog is taking a break</h3>
-                <p className="mt-1 max-w-sm text-sm leading-6 text-zinc-500">{catalogError} The storefront preview is live, but product data needs the backend.</p>
+                <h3 className="mt-4 text-base font-semibold text-zinc-900 dark:text-white">The catalog is taking a break</h3>
+                <p className="mt-1 max-w-sm text-sm leading-6 text-zinc-600 dark:text-zinc-400">{catalogError} The storefront preview is live, but product data needs the backend.</p>
               </div>
             ) : catalogLoading ? (
               <div aria-label="Loading products" aria-busy="true" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 {Array.from({ length: 8 }, (_, index) => (
-                  <div key={index} className="overflow-hidden rounded-2xl border border-zinc-200 bg-white p-3">
-                    <div className="aspect-[4/3] animate-pulse rounded-xl bg-zinc-200" />
-                    <div className="mt-4 h-3 w-1/3 animate-pulse rounded bg-zinc-200" />
-                    <div className="mt-3 h-5 w-4/5 animate-pulse rounded bg-zinc-200" />
-                    <div className="mt-2 h-3 w-full animate-pulse rounded bg-zinc-100" />
+                  <div key={index} className="glass-card overflow-hidden rounded-3xl p-3">
+                    <div className="aspect-[4/3] animate-pulse rounded-2xl bg-zinc-300/60 dark:bg-white/10" />
+                    <div className="mt-4 h-3 w-1/3 animate-pulse rounded bg-zinc-300/60 dark:bg-white/10" />
+                    <div className="mt-3 h-5 w-4/5 animate-pulse rounded bg-zinc-300/60 dark:bg-white/10" />
+                    <div className="mt-2 h-3 w-full animate-pulse rounded bg-zinc-200/70 dark:bg-white/5" />
                     <div className="mt-5 flex items-center justify-between">
-                      <div className="h-6 w-24 animate-pulse rounded bg-zinc-200" />
-                      <div className="h-10 w-24 animate-pulse rounded-xl bg-zinc-200" />
+                      <div className="h-6 w-24 animate-pulse rounded bg-zinc-300/60 dark:bg-white/10" />
+                      <div className="h-10 w-24 animate-pulse rounded-xl bg-zinc-300/60 dark:bg-white/10" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white px-6 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-500">
+              <div className="glass-panel flex min-h-72 flex-col items-center justify-center rounded-3xl px-6 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-900/5 text-zinc-500 dark:bg-white/10 dark:text-zinc-300">
                   <Search size={20} />
                 </div>
-                <h3 className="mt-4 text-base font-semibold text-zinc-900">No products found</h3>
-                <p className="mt-1 max-w-sm text-sm leading-6 text-zinc-500">Try another search or choose a different category to keep exploring.</p>
+                <h3 className="mt-4 text-base font-semibold text-zinc-900 dark:text-white">No products found</h3>
+                <p className="mt-1 max-w-sm text-sm leading-6 text-zinc-600 dark:text-zinc-400">Try another search or choose a different category to keep exploring.</p>
                 <button
                   onClick={clearAllFilters}
-                  className="mt-4 min-h-10 rounded-xl px-4 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15"
+                  className="mt-4 min-h-10 rounded-xl px-4 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-500/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 dark:text-indigo-300"
                 >
                   Clear filters
                 </button>
@@ -940,46 +970,48 @@ function App() {
             ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {filteredProducts.map((product) => (
-                <article key={product.id} className="group overflow-hidden rounded-2xl border border-zinc-200 bg-white p-3 transition-all duration-300 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-xl">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-zinc-100">
+                <article key={product.id} className="glass-card group overflow-hidden rounded-3xl p-3 transition-all duration-300 hover:-translate-y-1">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-200/60 dark:bg-white/5">
                     <img src={product.images?.[0] || product.image} alt={product.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                     <button
                       onClick={() => toggleWishlist(product.id)}
-                      className={`absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/70 shadow-sm backdrop-blur transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 active:scale-95 ${
-                        wishlist.includes(product.id) ? 'bg-rose-500 text-white' : 'bg-white/90 text-zinc-700 hover:text-rose-500'
+                      className={`absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full border shadow-sm backdrop-blur-md transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 active:scale-95 ${
+                        wishlist.includes(product.id)
+                          ? 'border-rose-400/50 bg-rose-500 text-white'
+                          : 'border-white/70 bg-white/75 text-zinc-700 hover:text-rose-500 dark:border-white/20 dark:bg-zinc-900/65 dark:text-zinc-100'
                       }`}
                       aria-label={wishlist.includes(product.id) ? 'Remove from wishlist' : 'Add to wishlist'}
                     >
                       <Heart size={16} fill={wishlist.includes(product.id) ? 'currentColor' : 'none'} />
                     </button>
-                    <span className="absolute left-3 top-3 rounded-lg border border-white/60 bg-white/90 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-700 backdrop-blur">
+                    <span className="absolute left-3 top-3 rounded-full border border-white/60 bg-white/75 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-zinc-800 backdrop-blur-md dark:border-white/20 dark:bg-zinc-900/65 dark:text-zinc-100">
                       {product.category}
                     </span>
                   </div>
 
                   <div className="px-1 pb-1 pt-4">
-                    <div className="flex items-center justify-between text-xs text-zinc-500">
+                    <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
                       <span>{product.brand}</span>
-                      <span className="flex items-center gap-1 font-medium text-zinc-700">
-                        <Star size={12} fill="currentColor" /> {formatRating(product.rating)}
+                      <span className="flex items-center gap-1 font-medium text-zinc-700 dark:text-zinc-200">
+                        <Star size={12} className="text-amber-500" fill="currentColor" /> {formatRating(product.rating)}
                       </span>
                     </div>
 
                     <button onClick={() => setSelectedProduct(product)} className="mt-2 block min-h-12 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
-                      <h3 className="line-clamp-2 text-base font-semibold leading-6 text-zinc-900">{product.name}</h3>
+                      <h3 className="line-clamp-2 text-base font-semibold leading-6 text-zinc-900 dark:text-white">{product.name}</h3>
                     </button>
 
-                    <p className="mt-1 line-clamp-2 min-h-10 text-sm leading-5 text-zinc-500">{product.description}</p>
+                    <p className="mt-1 line-clamp-2 min-h-10 text-sm leading-5 text-zinc-600 dark:text-zinc-400">{product.description}</p>
 
                     <div className="mt-4 flex items-end justify-between gap-2">
                       <div>
-                        <p className="text-lg font-semibold tracking-tight text-zinc-950">{currency(product.price)}</p>
-                        {product.discount > 0 && <p className="mt-0.5 text-xs font-medium text-emerald-700">{product.discount}% off</p>}
+                        <p className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-white">{currency(product.price)}</p>
+                        {product.discount > 0 && <p className="mt-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">{product.discount}% off</p>}
                       </div>
 
                       <button
                         onClick={() => addToCart(product)}
-                        className="min-h-10 shrink-0 rounded-xl bg-indigo-600 px-3 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 active:scale-95"
+                        className="min-h-10 shrink-0 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 ring-1 ring-white/20 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 active:scale-95"
                       >
                         Add
                       </button>
@@ -991,12 +1023,12 @@ function App() {
             )}
 
             {!catalogLoading && !catalogError && totalPages > 1 && (
-              <nav aria-label="Product pagination" className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-5">
+              <nav aria-label="Product pagination" className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-900/10 pt-5 dark:border-white/10">
                 <button
                   type="button"
                   onClick={() => goToPage(page - 1)}
                   disabled={page <= 1}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 text-sm font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold text-zinc-800 transition hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-100"
                 >
                   <ChevronLeft size={16} />
                   Previous
@@ -1009,10 +1041,10 @@ function App() {
                       type="button"
                       aria-current={pageNum === page ? 'page' : undefined}
                       onClick={() => goToPage(pageNum)}
-                      className={`h-10 min-w-10 rounded-xl border px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-[0.96] ${
+                      className={`h-10 min-w-10 rounded-xl px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-[0.96] ${
                         pageNum === page
-                          ? 'border-zinc-950 bg-zinc-950 text-white'
-                          : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50'
+                          ? 'bg-zinc-950 text-white shadow-md dark:bg-white dark:text-zinc-950'
+                          : 'glass-pill text-zinc-700 hover:text-zinc-950 dark:text-zinc-200 dark:hover:text-white'
                       }`}
                     >
                       {pageNum}
@@ -1024,7 +1056,7 @@ function App() {
                   type="button"
                   onClick={() => goToPage(page + 1)}
                   disabled={page >= totalPages}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 text-sm font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold text-zinc-800 transition hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-100"
                 >
                   Next
                   <ChevronRight size={16} />
@@ -1033,56 +1065,56 @@ function App() {
             )}
           </div>
 
-          <aside id="cart" className="scroll-mt-24 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm 2xl:sticky 2xl:top-24 2xl:self-start">
+          <aside id="cart" className="glass-panel scroll-mt-24 rounded-3xl p-5 2xl:sticky 2xl:top-24 2xl:self-start">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-zinc-500">Your cart</p>
-                <h3 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950">{currency(totals.subtotal)}</h3>
+                <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Your cart</p>
+                <h3 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">{currency(totals.subtotal)}</h3>
               </div>
-              <div className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600">
+              <div className="glass-pill rounded-full px-3 py-1 text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                 {cart.reduce((total, item) => total + item.quantity, 0)} items
               </div>
             </div>
 
             <div className="mt-5 space-y-4">
               {cart.length === 0 ? (
-                <div className="flex min-h-36 flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50 px-4 text-center">
-                  <ShoppingBag size={20} className="text-zinc-400" />
-                  <p className="mt-3 text-sm font-medium text-zinc-800">Your cart is empty</p>
-                  <p className="mt-1 text-xs leading-5 text-zinc-500">Add something you love and it’ll show up here.</p>
+                <div className="flex min-h-36 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-400/40 bg-white/35 px-4 text-center dark:border-white/15 dark:bg-white/[0.03]">
+                  <ShoppingBag size={20} className="text-zinc-400 dark:text-zinc-500" />
+                  <p className="mt-3 text-sm font-medium text-zinc-800 dark:text-zinc-100">Your cart is empty</p>
+                  <p className="mt-1 text-xs leading-5 text-zinc-500 dark:text-zinc-400">Add something you love and it’ll show up here.</p>
                 </div>
               ) : (
                 cart.map((item) => (
-                  <div key={item.id} className="rounded-xl border border-zinc-200 p-3">
+                  <div key={item.id} className="glass-card rounded-2xl p-3">
                     <div className="flex items-center gap-3">
-                      <img src={item.images?.[0] || item.image} alt={item.name} className="h-14 w-14 rounded-lg bg-zinc-100 object-cover" />
+                      <img src={item.images?.[0] || item.image} alt={item.name} className="h-14 w-14 rounded-xl bg-zinc-100 object-cover dark:bg-zinc-800" />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-zinc-900">{item.name}</p>
-                        <p className="text-xs text-zinc-500">{currency(item.price)}</p>
+                        <p className="truncate text-sm font-semibold text-zinc-900 dark:text-white">{item.name}</p>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400">{currency(item.price)}</p>
                       </div>
                     </div>
 
                     <div className="mt-3 flex items-center justify-between">
-                      <div className="flex items-center gap-2 rounded-lg border border-zinc-200 px-2 py-1">
-                        <button onClick={() => updateCartQuantity(item.id, -1)} aria-label={`Decrease ${item.name} quantity`} className="rounded p-1 text-zinc-600 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                      <div className="glass-input flex items-center gap-2 rounded-xl px-2 py-1">
+                        <button onClick={() => updateCartQuantity(item.id, -1)} aria-label={`Decrease ${item.name} quantity`} className="rounded-lg p-1 text-zinc-700 hover:bg-zinc-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-200 dark:hover:bg-white/10">
                           <Minus size={12} />
                         </button>
-                        <span className="min-w-5 text-center text-sm font-medium text-zinc-800">{item.quantity}</span>
-                        <button onClick={() => updateCartQuantity(item.id, 1)} aria-label={`Increase ${item.name} quantity`} className="rounded p-1 text-zinc-600 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                        <span className="min-w-5 text-center text-sm font-medium text-zinc-900 dark:text-white">{item.quantity}</span>
+                        <button onClick={() => updateCartQuantity(item.id, 1)} aria-label={`Increase ${item.name} quantity`} className="rounded-lg p-1 text-zinc-700 hover:bg-zinc-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-200 dark:hover:bg-white/10">
                           <Plus size={12} />
                         </button>
                       </div>
-                      <p className="text-sm font-semibold text-zinc-900">{currency(item.price * item.quantity)}</p>
+                      <p className="text-sm font-semibold text-zinc-950 dark:text-white">{currency(item.price * item.quantity)}</p>
                     </div>
                   </div>
                 ))
               )}
             </div>
 
-            <div className="mt-5 space-y-3 border-t border-zinc-200 pt-4 text-sm text-zinc-500">
-              <div className="flex items-center justify-between"><span>Subtotal</span><span className="text-zinc-800">{currency(totals.subtotal)}</span></div>
-              <div className="flex items-center justify-between"><span>Delivery</span><span className="text-zinc-800">{currency(totals.delivery)}</span></div>
-              <div className="flex items-center justify-between border-t border-zinc-200 pt-3 text-base font-semibold text-zinc-950"><span>Total</span><span>{currency(totals.total)}</span></div>
+            <div className="mt-5 space-y-3 border-t border-zinc-900/10 pt-4 text-sm text-zinc-600 dark:border-white/10 dark:text-zinc-400">
+              <div className="flex items-center justify-between"><span>Subtotal</span><span className="text-zinc-900 dark:text-zinc-200">{currency(totals.subtotal)}</span></div>
+              <div className="flex items-center justify-between"><span>Delivery</span><span className="text-zinc-900 dark:text-zinc-200">{currency(totals.delivery)}</span></div>
+              <div className="flex items-center justify-between border-t border-zinc-900/10 pt-3 text-base font-semibold text-zinc-950 dark:border-white/10 dark:text-white"><span>Total</span><span>{currency(totals.total)}</span></div>
             </div>
 
             <form onSubmit={checkoutOrder} className="mt-6 space-y-3">
@@ -1090,46 +1122,46 @@ function App() {
                 <input
                   value={checkoutForm.name}
                   onChange={(event) => setCheckoutForm({ ...checkoutForm, name: event.target.value })}
-                  className="min-h-11 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                  className="glass-input min-h-11 rounded-xl px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-white dark:placeholder:text-zinc-500"
                   placeholder="Full name"
                 />
                 <input
                   value={checkoutForm.phone}
                   onChange={(event) => setCheckoutForm({ ...checkoutForm, phone: event.target.value })}
-                  className="min-h-11 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                  className="glass-input min-h-11 rounded-xl px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-white dark:placeholder:text-zinc-500"
                   placeholder="Phone"
                 />
               </div>
               <input
                 value={checkoutForm.email}
                 onChange={(event) => setCheckoutForm({ ...checkoutForm, email: event.target.value })}
-                className="min-h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                className="glass-input min-h-11 w-full rounded-xl px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-white dark:placeholder:text-zinc-500"
                 placeholder="Email"
               />
               <div className="grid gap-3 sm:grid-cols-2">
                 <input
                   value={checkoutForm.state}
                   onChange={(event) => setCheckoutForm({ ...checkoutForm, state: event.target.value })}
-                  className="min-h-11 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                  className="glass-input min-h-11 rounded-xl px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-white dark:placeholder:text-zinc-500"
                   placeholder="State"
                 />
                 <input
                   value={checkoutForm.city}
                   onChange={(event) => setCheckoutForm({ ...checkoutForm, city: event.target.value })}
-                  className="min-h-11 rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                  className="glass-input min-h-11 rounded-xl px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-white dark:placeholder:text-zinc-500"
                   placeholder="City"
                 />
               </div>
               <input
                 value={checkoutForm.street}
                 onChange={(event) => setCheckoutForm({ ...checkoutForm, street: event.target.value })}
-                className="min-h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                className="glass-input min-h-11 w-full rounded-xl px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-white dark:placeholder:text-zinc-500"
                 placeholder="Street address"
               />
               <select
                 value={checkoutForm.delivery}
                 onChange={(event) => setCheckoutForm({ ...checkoutForm, delivery: event.target.value })}
-                className="min-h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-700 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                className="glass-input glass-select min-h-11 w-full rounded-xl px-3 text-sm text-zinc-800 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-zinc-100"
               >
                 {deliveryOptions.map((option) => (
                   <option key={option.id} value={option.id}>
@@ -1140,7 +1172,7 @@ function App() {
               <button
                 type="submit"
                 disabled={!cart.length}
-                className="min-h-12 w-full rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+                className="min-h-12 w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 ring-1 ring-white/25 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {auth ? 'Secure checkout' : 'Checkout as guest'}
               </button>
@@ -1154,92 +1186,92 @@ function App() {
             { icon: <ShieldCheck size={20} />, title: 'Secure payments', detail: 'Paystack-ready and DEMO mode when credentials are unavailable.' },
             { icon: <Check size={20} />, title: 'Verified quality', detail: 'Only reviewed products with clear stock and price snapshots.' },
           ].map((item) => (
-            <div key={item.title} className="rounded-2xl border border-zinc-200 bg-white p-5 transition hover:border-zinc-300 hover:shadow-sm">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">{item.icon}</div>
-              <h3 className="mt-4 text-base font-semibold text-zinc-900">{item.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-zinc-500">{item.detail}</p>
+            <div key={item.title} className="glass-card rounded-3xl p-6 transition hover:-translate-y-0.5">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/12 text-indigo-600 ring-1 ring-indigo-500/20 dark:bg-indigo-400/15 dark:text-indigo-300">{item.icon}</div>
+              <h3 className="mt-4 text-base font-semibold text-zinc-950 dark:text-white">{item.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{item.detail}</p>
             </div>
           ))}
         </section>
 
-        <section id="ai" className="mt-16 scroll-mt-24 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-7">
+        <section id="ai" className="glass-panel mt-16 scroll-mt-24 rounded-[2rem] p-5 sm:p-7">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-indigo-600">AI recommendations</p>
-              <h3 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">Built for your shopping style</h3>
+              <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">AI recommendations</p>
+              <h3 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white sm:text-3xl">Built for your shopping style</h3>
             </div>
-            <button onClick={() => setAiOpen(true)} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 active:scale-[0.98]">
+            <button onClick={() => setAiOpen(true)} className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-zinc-950 px-5 text-sm font-semibold text-white shadow-lg shadow-zinc-950/15 transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200">
               Open assistant <ChevronRight size={16} />
             </button>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
             {recommendations.map((product) => (
-              <div key={product.id} className="rounded-2xl border border-zinc-200 p-3 transition hover:shadow-md">
-                <img src={product.image} alt={product.name} className="aspect-[4/3] w-full rounded-xl bg-zinc-100 object-cover" />
+              <div key={product.id} className="glass-card rounded-3xl p-3 transition hover:-translate-y-0.5">
+                <img src={product.image} alt={product.name} className="aspect-[4/3] w-full rounded-2xl bg-zinc-100 object-cover dark:bg-zinc-800" />
                 <div className="mt-3 flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-base font-semibold text-zinc-900">{product.name}</p>
-                    <p className="text-sm text-zinc-500">{product.category}</p>
+                    <p className="text-base font-semibold text-zinc-950 dark:text-white">{product.name}</p>
+                    <p className="text-sm text-zinc-500 dark:text-zinc-400">{product.category}</p>
                   </div>
-                  <span className="rounded-lg bg-zinc-100 px-2 py-1 text-xs font-semibold text-zinc-700">{formatRating(product.rating)}</span>
+                  <span className="glass-pill rounded-xl px-2.5 py-1 text-xs font-semibold text-zinc-700 dark:text-zinc-200">{formatRating(product.rating)}</span>
                 </div>
                 <div className="mt-3 flex items-center justify-between">
-                  <span className="text-lg font-semibold text-zinc-950">{currency(product.price)}</span>
-                  <button onClick={() => addToCart(product)} className="min-h-10 rounded-xl bg-indigo-600 px-3 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 active:scale-95">
+                  <span className="text-lg font-semibold text-zinc-950 dark:text-white">{currency(product.price)}</span>
+                  <button onClick={() => addToCart(product)} className="min-h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 ring-1 ring-white/20 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 active:scale-95">
                     Add
                   </button>
                 </div>
               </div>
             ))}
             {recommendations.length === 0 && (
-              <div className="flex min-h-48 flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50 px-5 text-center md:col-span-3">
-                <Sparkles size={20} className="text-indigo-500" />
-                <p className="mt-3 text-sm font-medium text-zinc-800">Recommendations will appear here</p>
-                <p className="mt-1 text-sm text-zinc-500">Connect the BUO catalog to discover picks tailored to you.</p>
+              <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-400/40 bg-white/35 px-5 text-center dark:border-white/15 dark:bg-white/[0.03] md:col-span-3">
+                <Sparkles size={20} className="text-indigo-500 dark:text-indigo-400" />
+                <p className="mt-3 text-sm font-medium text-zinc-800 dark:text-zinc-100">Recommendations will appear here</p>
+                <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Connect the BUO catalog to discover picks tailored to you.</p>
               </div>
             )}
           </div>
         </section>
 
         <section id="orders" className="mt-16 grid scroll-mt-24 gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-7">
-            <p className="text-sm font-medium text-indigo-600">Order timeline</p>
-            <h3 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950">Track your order</h3>
+          <div className="glass-panel rounded-3xl p-5 sm:p-7">
+            <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">Order timeline</p>
+            <h3 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">Track your order</h3>
             <div className="mt-6 space-y-4">
               {[{ title: 'Order confirmed', active: true }, { title: 'Packed', active: true }, { title: 'In transit', active: false }, { title: 'Delivered', active: false }].map((step, index) => (
                 <div key={step.title} className="flex items-center gap-4">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl text-sm font-semibold ${step.active ? 'bg-indigo-600 text-white' : 'bg-zinc-100 text-zinc-500'}`}>
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl text-sm font-semibold ${step.active ? 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/25' : 'glass-pill text-zinc-500 dark:text-zinc-400'}`}>
                     {index + 1}
                   </div>
                   <div>
-                    <p className="font-medium text-zinc-900">{step.title}</p>
-                    <p className="text-sm text-zinc-500">{step.active ? 'Completed today' : 'Next step'}</p>
+                    <p className="font-medium text-zinc-950 dark:text-white">{step.title}</p>
+                    <p className="text-sm text-zinc-500 dark:text-zinc-400">{step.active ? 'Completed today' : 'Next step'}</p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-7">
-            <p className="text-sm font-medium text-indigo-600">Operations</p>
-            <h3 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950">Business overview</h3>
+          <div className="glass-panel rounded-3xl p-5 sm:p-7">
+            <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">Operations</p>
+            <h3 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">Business overview</h3>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl bg-zinc-50 p-3">
-                <p className="text-sm text-zinc-500">Revenue</p>
-                <p className="mt-2 text-xl font-semibold text-zinc-950">{currency(analytics.revenue || 0)}</p>
+              <div className="glass-card rounded-2xl p-4">
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">Revenue</p>
+                <p className="mt-2 text-xl font-semibold text-zinc-950 dark:text-white">{currency(analytics.revenue || 0)}</p>
               </div>
-              <div className="rounded-xl bg-zinc-50 p-3">
-                <p className="text-sm text-zinc-500">Orders</p>
-                <p className="mt-2 text-xl font-semibold text-zinc-950">{analytics.orders || 0}</p>
+              <div className="glass-card rounded-2xl p-4">
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">Orders</p>
+                <p className="mt-2 text-xl font-semibold text-zinc-950 dark:text-white">{analytics.orders || 0}</p>
               </div>
-              <div className="rounded-xl bg-zinc-50 p-3">
-                <p className="text-sm text-zinc-500">Customers</p>
-                <p className="mt-2 text-xl font-semibold text-zinc-950">{analytics.customers || 0}</p>
+              <div className="glass-card rounded-2xl p-4">
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">Customers</p>
+                <p className="mt-2 text-xl font-semibold text-zinc-950 dark:text-white">{analytics.customers || 0}</p>
               </div>
-              <div className="rounded-xl bg-zinc-50 p-3">
-                <p className="text-sm text-zinc-500">Low stock</p>
-                <p className="mt-2 text-xl font-semibold text-zinc-950">{analytics.lowStock || 0}</p>
+              <div className="glass-card rounded-2xl p-4">
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">Low stock</p>
+                <p className="mt-2 text-xl font-semibold text-zinc-950 dark:text-white">{analytics.lowStock || 0}</p>
               </div>
             </div>
           </div>
@@ -1254,7 +1286,7 @@ function App() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setSelectedProduct(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-3 backdrop-blur-sm sm:p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/55 p-3 backdrop-blur-md sm:p-4"
           >
             <motion.div
               role="dialog"
@@ -1265,49 +1297,49 @@ function App() {
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
               onClick={(event) => event.stopPropagation()}
-              className="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xl sm:p-6"
+              className="glass-panel relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-3xl p-4 sm:p-6"
             >
-              <button onClick={() => setSelectedProduct(null)} aria-label="Close product details" className="absolute right-4 top-4 z-10 rounded-xl bg-white p-2 text-zinc-600 shadow-sm ring-1 ring-zinc-200 transition hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20">
+              <button onClick={() => setSelectedProduct(null)} aria-label="Close product details" className="glass-pill absolute right-4 top-4 z-10 rounded-full p-2.5 text-zinc-700 transition hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 dark:text-zinc-200 dark:hover:text-white">
                 <X size={18} />
               </button>
               <div className="grid gap-6 md:grid-cols-2">
                 <div>
-                  <img src={selectedProduct.images?.[0] || selectedProduct.image} alt={selectedProduct.name} className="aspect-square w-full rounded-xl bg-zinc-100 object-cover" />
+                  <img src={selectedProduct.images?.[0] || selectedProduct.image} alt={selectedProduct.name} className="aspect-square w-full rounded-2xl bg-zinc-100 object-cover dark:bg-zinc-800" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-indigo-600">{selectedProduct.category}</p>
-                  <h3 className="mt-2 pr-10 text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">{selectedProduct.name}</h3>
-                  <p className="mt-2 text-sm text-zinc-500">by {selectedProduct.brand}</p>
+                  <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">{selectedProduct.category}</p>
+                  <h3 className="mt-2 pr-10 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white sm:text-3xl">{selectedProduct.name}</h3>
+                  <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">by {selectedProduct.brand}</p>
 
-                  <div className="mt-4 flex items-center gap-2 text-zinc-700">
-                    <Star size={18} fill="currentColor" />
+                  <div className="mt-4 flex items-center gap-2 text-zinc-800 dark:text-zinc-200">
+                    <Star size={18} className="text-amber-500" fill="currentColor" />
                     <span className="font-semibold">{formatRating(selectedProduct.rating)}</span>
-                    <span className="text-sm text-zinc-500">({selectedProduct.reviewCount} reviews)</span>
+                    <span className="text-sm text-zinc-500 dark:text-zinc-400">({selectedProduct.reviewCount} reviews)</span>
                   </div>
 
                   <div className="mt-5 flex flex-wrap items-center gap-3">
-                    <span className="text-3xl font-semibold tracking-tight text-zinc-950">{currency(selectedProduct.price)}</span>
-                    {selectedProduct.discount > 0 && <span className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700">{selectedProduct.discount}% off</span>}
+                    <span className="text-3xl font-semibold tracking-tight text-zinc-950 dark:text-white">{currency(selectedProduct.price)}</span>
+                    {selectedProduct.discount > 0 && <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-500/25 dark:text-emerald-300">{selectedProduct.discount}% off</span>}
                   </div>
 
-                  <p className="mt-5 leading-7 text-zinc-600">{selectedProduct.description}</p>
+                  <p className="mt-5 leading-7 text-zinc-600 dark:text-zinc-300">{selectedProduct.description}</p>
 
                   <div className="mt-5 flex flex-wrap items-center gap-3">
-                    <button onClick={() => addToCart(selectedProduct)} className="min-h-11 rounded-xl bg-indigo-600 px-5 font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 active:scale-95">
+                    <button onClick={() => addToCart(selectedProduct)} className="min-h-11 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 font-semibold text-white shadow-lg shadow-indigo-500/25 ring-1 ring-white/25 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 active:scale-95">
                       Add to cart
                     </button>
-                    <button onClick={() => toggleWishlist(selectedProduct.id)} className="min-h-11 rounded-xl border border-zinc-200 bg-white px-5 font-semibold text-zinc-700 transition hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-95">
+                    <button onClick={() => toggleWishlist(selectedProduct.id)} className="glass-pill min-h-11 rounded-2xl px-5 font-semibold text-zinc-800 transition hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/15 active:scale-95 dark:text-zinc-100 dark:hover:text-white">
                       {wishlist.includes(selectedProduct.id) ? 'Saved' : 'Save for later'}
                     </button>
                   </div>
 
-                  <div className="mt-7 rounded-xl bg-zinc-50 p-4">
-                    <h4 className="text-base font-semibold text-zinc-900">Specifications</h4>
+                  <div className="mt-7 rounded-2xl border border-white/50 bg-white/40 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+                    <h4 className="text-base font-semibold text-zinc-950 dark:text-white">Specifications</h4>
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                       {Object.entries(selectedProduct.specifications || {}).map(([key, value]) => (
-                        <div key={key} className="rounded-lg border border-zinc-200 bg-white p-3">
-                          <p className="text-xs uppercase tracking-[0.12em] text-zinc-500">{key}</p>
-                          <p className="mt-1 font-medium text-zinc-800">{value}</p>
+                        <div key={key} className="glass-card rounded-xl p-3">
+                          <p className="text-xs uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">{key}</p>
+                          <p className="mt-1 font-medium text-zinc-900 dark:text-zinc-100">{value}</p>
                         </div>
                       ))}
                     </div>
@@ -1316,6 +1348,26 @@ function App() {
               </div>
             </motion.div>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {!aiOpen && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, scale: 0.9, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 12 }}
+            transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
+            onClick={() => setAiOpen(true)}
+            aria-label="Open BUO AI shopping assistant"
+            className="glass-ai fixed bottom-4 right-4 z-40 inline-flex min-h-12 items-center gap-2.5 rounded-full px-4 text-sm font-semibold text-zinc-950 transition hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30 active:scale-95 dark:text-white sm:bottom-5 sm:right-5"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm">
+              <Sparkles size={14} />
+            </span>
+            <span>Ask BUO AI</span>
+          </motion.button>
         )}
       </AnimatePresence>
 
@@ -1337,21 +1389,21 @@ function App() {
               const projected = info.offset.y + (info.velocity.y / 1000) * (0.99 / (1 - 0.99))
               if (projected > 120) setAiOpen(false)
             }}
-            className="fixed inset-x-3 bottom-3 z-50 flex max-h-[min(680px,85vh)] flex-col overflow-hidden rounded-2xl border border-white/40 bg-white/90 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[420px]"
+            className="glass-ai fixed inset-x-3 bottom-3 z-50 flex max-h-[min(680px,85vh)] flex-col overflow-hidden rounded-3xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[420px]"
           >
             <div
               onPointerDown={(event) => aiDragControls.start(event)}
-              className="cursor-grab touch-none border-b border-zinc-200/80 bg-white/50 px-4 pb-3 pt-2 backdrop-blur-md active:cursor-grabbing"
+              className="cursor-grab touch-none border-b border-zinc-900/10 bg-white/30 px-4 pb-3 pt-2 active:cursor-grabbing dark:border-white/10 dark:bg-white/[0.04]"
             >
-              <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-zinc-300/90" aria-hidden="true" />
+              <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-zinc-400/50 dark:bg-white/25" aria-hidden="true" />
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500/20 to-violet-500/20 text-indigo-600 ring-1 ring-indigo-500/20 dark:text-indigo-300">
                     <Sparkles size={16} />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-zinc-950">BUO AI</p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-sm font-semibold text-zinc-950 dark:text-white">BUO AI</p>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
                       {serviceStatus.database === 'postgresql' && serviceStatus.gemini === 'configured'
                         ? 'Live catalog • Gemini'
                         : 'Setup required'}
@@ -1363,7 +1415,7 @@ function App() {
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={() => setAiOpen(false)}
                   aria-label="Close BUO AI"
-                  className="rounded-lg bg-zinc-100 p-2 text-zinc-600 transition hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className="glass-pill rounded-full p-2 text-zinc-700 transition hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-200 dark:hover:text-white"
                 >
                   <X size={14} />
                 </button>
@@ -1372,7 +1424,7 @@ function App() {
 
             <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
               {aiMessages.map((message, index) => (
-                <div key={`${message.role}-${index}`} className={`max-w-[90%] rounded-2xl px-3 py-2 text-sm leading-6 ${message.role === 'assistant' ? 'bg-zinc-100/90 text-zinc-800' : 'ml-auto bg-indigo-600 text-white'}`}>
+                <div key={`${message.role}-${index}`} className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-sm leading-6 ${message.role === 'assistant' ? 'glass-card text-zinc-800 dark:text-zinc-100' : 'ml-auto bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25'}`}>
                   <p>{message.text}</p>
                   {message.products?.length > 0 && (
                     <div className="mt-3 space-y-2">
@@ -1383,12 +1435,12 @@ function App() {
                             const match = catalog.find((item) => item.id === product.id)
                             setSelectedProduct(match || product)
                           }}
-                          className="flex w-full items-center gap-2 rounded-xl bg-white p-2 text-left ring-1 ring-zinc-200 transition hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-[0.98]"
+                          className="glass-pill flex w-full items-center gap-2 rounded-xl p-2 text-left transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-[0.98]"
                         >
-                          <img src={product.images?.[0] || product.image} alt={product.name} className="h-10 w-10 rounded-lg bg-zinc-100 object-cover" />
+                          <img src={product.images?.[0] || product.image} alt={product.name} className="h-10 w-10 rounded-lg bg-zinc-100 object-cover dark:bg-zinc-800" />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-xs font-semibold text-zinc-900">{product.name}</span>
-                            <span className="block text-xs text-zinc-500">{currency(product.price)}</span>
+                            <span className="block truncate text-xs font-semibold text-zinc-950 dark:text-white">{product.name}</span>
+                            <span className="block text-xs text-zinc-600 dark:text-zinc-300">{currency(product.price)}</span>
                           </span>
                         </button>
                       ))}
@@ -1397,17 +1449,17 @@ function App() {
                 </div>
               ))}
               {aiLoading && (
-                <div role="status" className="flex max-w-[85%] items-center gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/90 px-3.5 py-2.5 text-xs font-medium text-indigo-700 shadow-sm">
-                  <Sparkles size={14} className="shrink-0 animate-spin text-indigo-600" />
+                <div role="status" className="flex max-w-[85%] items-center gap-2 rounded-2xl border border-indigo-400/30 bg-indigo-500/12 px-3.5 py-2.5 text-xs font-medium text-indigo-700 backdrop-blur-md dark:text-indigo-200">
+                  <Sparkles size={14} className="shrink-0 animate-spin text-indigo-500 dark:text-indigo-300" />
                   <span>{aiStatusStage || 'Searching the BUO catalog…'}</span>
                 </div>
               )}
             </div>
 
-            <div className="border-t border-zinc-200/80 p-3 bg-white/40">
+            <div className="border-t border-zinc-900/10 bg-white/30 p-3 dark:border-white/10 dark:bg-white/[0.04]">
               <div className="mb-3 flex flex-wrap gap-2">
                 {['Budget phone under ₦500,000', 'Smart TV for my apartment', 'Best laptop for work'].map((prompt) => (
-                  <button key={prompt} onClick={() => setAiInput(prompt)} className="min-h-8 rounded-lg bg-zinc-100/90 px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-95">
+                  <button key={prompt} onClick={() => setAiInput(prompt)} className="glass-pill min-h-8 rounded-full px-3 py-1 text-[11px] font-medium text-zinc-700 transition hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-95 dark:text-zinc-200 dark:hover:text-white">
                     {prompt}
                   </button>
                 ))}
@@ -1418,9 +1470,9 @@ function App() {
                   onChange={(event) => setAiInput(event.target.value)}
                   onKeyDown={(event) => event.key === 'Enter' && sendAiPrompt()}
                   placeholder="Ask BUO AI..."
-                  className="min-w-0 flex-1 rounded-xl border border-zinc-200 bg-white/90 px-3 py-2 text-sm outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                  className="glass-input min-w-0 flex-1 rounded-xl px-3 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-white dark:placeholder:text-zinc-500"
                 />
-                <button onClick={sendAiPrompt} disabled={aiLoading} className="min-h-10 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50">
+                <button onClick={sendAiPrompt} disabled={aiLoading} className="min-h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50">
                   Send
                 </button>
               </div>
@@ -1437,7 +1489,7 @@ function App() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => !authLoading && setAuthOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/55 p-4 backdrop-blur-md"
           >
             <motion.div
               role="dialog"
@@ -1448,35 +1500,37 @@ function App() {
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
               onClick={(event) => event.stopPropagation()}
-              className="relative w-full max-w-md rounded-2xl border border-white/40 bg-white/95 p-6 shadow-2xl backdrop-blur-xl"
+              className="glass-panel relative w-full max-w-md rounded-3xl p-6"
             >
               <button
                 type="button"
                 onClick={() => setAuthOpen(false)}
                 aria-label="Close sign in dialog"
-                className="absolute right-4 top-4 rounded-xl bg-zinc-100 p-2 text-zinc-600 transition hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20"
+                className="glass-pill absolute right-4 top-4 rounded-full p-2 text-zinc-700 transition hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 dark:text-zinc-200 dark:hover:text-white"
               >
                 <X size={16} />
               </button>
 
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">BUO Account</p>
-              <h3 id="auth-modal-title" className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-950">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400">BUO Account</p>
+              <h3 id="auth-modal-title" className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
                 {authMode === 'login' ? 'Welcome back' : 'Create your account'}
               </h3>
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                 {authMode === 'login'
                   ? 'Sign in to access your saved cart, wishlist, and orders.'
                   : 'Save items across devices and track your deliveries.'}
               </p>
 
-              <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1">
+              <div className="glass-input mt-5 grid grid-cols-2 gap-1 rounded-2xl p-1">
                 {['login', 'register'].map((mode) => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => { setAuthMode(mode); setAuthError('') }}
-                    className={`min-h-9 rounded-lg text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                      authMode === mode ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
+                    className={`min-h-9 rounded-xl text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                      authMode === mode
+                        ? 'bg-white text-zinc-950 shadow-sm dark:bg-white/15 dark:text-white'
+                        : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
                     }`}
                   >
                     {mode === 'login' ? 'Sign in' : 'Create account'}
@@ -1485,7 +1539,7 @@ function App() {
               </div>
 
               {authError && (
-                <div role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+                <div role="alert" className="mt-4 rounded-xl border border-rose-400/40 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-200">
                   {authError}
                 </div>
               )}
@@ -1494,7 +1548,7 @@ function App() {
                 {authMode === 'register' && (
                   <>
                     <div>
-                      <label htmlFor="auth-name" className="mb-1 block text-xs font-medium text-zinc-700">Full name</label>
+                      <label htmlFor="auth-name" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Full name</label>
                       <input
                         id="auth-name"
                         type="text"
@@ -1502,11 +1556,11 @@ function App() {
                         value={authForm.name}
                         onChange={(event) => setAuthForm({ ...authForm, name: event.target.value })}
                         placeholder="Ada Okafor"
-                        className="min-h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                        className="glass-input min-h-11 w-full rounded-xl px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-white dark:placeholder:text-zinc-500"
                       />
                     </div>
                     <div>
-                      <label htmlFor="auth-phone" className="mb-1 block text-xs font-medium text-zinc-700">Phone number (optional)</label>
+                      <label htmlFor="auth-phone" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Phone number (optional)</label>
                       <input
                         id="auth-phone"
                         type="tel"
@@ -1514,14 +1568,14 @@ function App() {
                         value={authForm.phone}
                         onChange={(event) => setAuthForm({ ...authForm, phone: event.target.value })}
                         placeholder="+234 800 000 0000"
-                        className="min-h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                        className="glass-input min-h-11 w-full rounded-xl px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-white dark:placeholder:text-zinc-500"
                       />
                     </div>
                   </>
                 )}
 
                 <div>
-                  <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-zinc-700">Email address</label>
+                  <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Email address</label>
                   <input
                     id="auth-email"
                     type="email"
@@ -1529,12 +1583,12 @@ function App() {
                     value={authForm.email}
                     onChange={(event) => setAuthForm({ ...authForm, email: event.target.value })}
                     placeholder="you@example.com"
-                    className="min-h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                    className="glass-input min-h-11 w-full rounded-xl px-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-white dark:placeholder:text-zinc-500"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="auth-password" className="mb-1 block text-xs font-medium text-zinc-700">Password</label>
+                  <label htmlFor="auth-password" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">Password</label>
                   <div className="relative">
                     <input
                       id="auth-password"
@@ -1543,13 +1597,13 @@ function App() {
                       value={authForm.password}
                       onChange={(event) => setAuthForm({ ...authForm, password: event.target.value })}
                       placeholder={authMode === 'register' ? 'At least 8 characters' : 'Enter your password'}
-                      className="min-h-11 w-full rounded-xl border border-zinc-200 bg-white pl-3 pr-11 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10"
+                      className="glass-input min-h-11 w-full rounded-xl pl-3 pr-11 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:text-white dark:placeholder:text-zinc-500"
                     />
                     <button
                       type="button"
                       onClick={() => setAuthShowPassword((current) => !current)}
                       aria-label={authShowPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-900/5 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
                     >
                       {authShowPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
@@ -1559,7 +1613,7 @@ function App() {
                 <button
                   type="submit"
                   disabled={authLoading}
-                  className="mt-2 min-h-12 w-full rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-2 min-h-12 w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 ring-1 ring-white/25 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {authLoading
                     ? (authMode === 'login' ? 'Signing in…' : 'Creating account…')
@@ -1578,25 +1632,25 @@ function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
-            className="fixed bottom-4 left-4 right-4 z-50 max-w-md rounded-2xl border border-zinc-200 bg-white p-5 text-zinc-900 shadow-2xl sm:bottom-6 sm:left-6 sm:right-auto"
+            className="glass-panel fixed bottom-4 left-4 right-4 z-50 max-w-md rounded-3xl p-5 text-zinc-950 dark:text-white sm:bottom-6 sm:left-6 sm:right-auto"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">Order placed</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400">Order placed</p>
                 <h4 className="mt-2 text-xl font-semibold">{guestOrder.id}</h4>
               </div>
-              <button onClick={() => setGuestOrder(null)} aria-label="Dismiss order confirmation" className="rounded-lg bg-zinc-100 p-2 text-zinc-600 transition hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+              <button onClick={() => setGuestOrder(null)} aria-label="Dismiss order confirmation" className="glass-pill rounded-full p-2 text-zinc-700 transition hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-zinc-200 dark:hover:text-white">
                 <X size={14} />
               </button>
             </div>
-            <p className="mt-3 text-sm leading-6 text-zinc-600">
+            <p className="mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-300">
               {guestOrder.mode === 'DEMO_PREVIEW'
                 ? 'DEMO preview only. No server-side order or payment was created.'
                 : 'DEMO payment mode: no money was collected. The order is saved as pending until payment is integrated.'}
             </p>
-            <div className="mt-4 flex items-center justify-between rounded-xl bg-zinc-100 p-3 text-sm">
-              <span>Status</span>
-              <span className="rounded-lg bg-indigo-100 px-2 py-1 text-xs font-semibold text-indigo-800">{guestOrder.status}</span>
+            <div className="glass-input mt-4 flex items-center justify-between rounded-2xl p-3 text-sm">
+              <span className="text-zinc-600 dark:text-zinc-300">Status</span>
+              <span className="rounded-lg bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-200">{guestOrder.status}</span>
             </div>
           </motion.div>
         )}
