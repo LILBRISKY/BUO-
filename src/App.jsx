@@ -34,6 +34,12 @@ const apiUrl = (path) => `${import.meta.env.VITE_API_BASE_URL || ''}${path}`
 
 const formatRating = (value) => Number(value || 0).toFixed(1)
 
+const updateGlassSpot = (event) => {
+  const rect = event.currentTarget.getBoundingClientRect()
+  event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`)
+  event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`)
+}
+
 const PAGE_SIZE = 12
 
 const BUDGET_OPTIONS = [
@@ -654,11 +660,28 @@ function App() {
 
   return (
     <div className="relative min-h-screen text-zinc-950 transition-colors duration-300 dark:text-zinc-50">
-      <div className="ambient-canvas" aria-hidden="true" />
-      <header
-        className={`glass-nav sticky top-0 z-40 ${isScrolled ? 'glass-nav-scrolled' : ''}`}
-      >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      {/* Subtle optical SVG refraction filter for floating Liquid Glass chrome */}
+      <svg aria-hidden="true" width="0" height="0" className="pointer-events-none fixed">
+        <defs>
+          <filter id="liquid-refract" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves="2" seed="7" result="noise" />
+            <feGaussianBlur in="noise" stdDeviation="2.2" result="smoothNoise" />
+            <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="14" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+      </svg>
+
+      <div className="ambient-canvas" aria-hidden="true">
+        <div className="ambient-orb ambient-orb-1" />
+        <div className="ambient-orb ambient-orb-2" />
+        <div className="ambient-orb ambient-orb-3" />
+      </div>
+
+      <div className="sticky top-2.5 z-40 px-3 sm:top-3 sm:px-6 lg:px-8">
+        <header
+          className={`glass-nav glass-rim mx-auto max-w-7xl rounded-3xl md:rounded-full ${isScrolled ? 'glass-nav-scrolled' : ''}`}
+        >
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 sm:px-5">
           <a href="#" className="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-lg font-black text-white shadow-lg shadow-indigo-500/30 ring-1 ring-white/30">
               B
@@ -739,7 +762,8 @@ function App() {
             />
           </label>
         </div>
-      </header>
+        </header>
+      </div>
 
       {notice && (
         <div role="status" className="mx-4 mt-4 flex items-center justify-between rounded-2xl border border-amber-300/60 bg-amber-50/85 px-4 py-3 text-sm text-amber-950 shadow-sm backdrop-blur-xl dark:border-amber-400/25 dark:bg-amber-500/15 dark:text-amber-100 sm:mx-auto sm:max-w-7xl">
@@ -751,7 +775,10 @@ function App() {
       )}
 
       <main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pt-10">
-        <section className="glass-panel relative isolate overflow-hidden rounded-[2rem]">
+        <section
+          onPointerMove={updateGlassSpot}
+          className="glass-panel glass-rim glass-spot relative isolate overflow-hidden rounded-[2rem]"
+        >
           <div className="pointer-events-none absolute -right-20 -top-32 -z-10 h-96 w-96 rounded-full bg-indigo-400/25 blur-3xl dark:bg-indigo-500/30" />
           <div className="pointer-events-none absolute -bottom-28 -left-16 -z-10 h-80 w-80 rounded-full bg-sky-300/25 blur-3xl dark:bg-cyan-500/20" />
           <div className="grid items-center gap-8 p-6 sm:p-9 lg:grid-cols-[1.15fr_0.85fr] lg:p-12">
@@ -970,7 +997,11 @@ function App() {
             ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {filteredProducts.map((product) => (
-                <article key={product.id} className="glass-card group overflow-hidden rounded-3xl p-3 transition-all duration-300 hover:-translate-y-1">
+                <article
+                  key={product.id}
+                  onPointerMove={updateGlassSpot}
+                  className="glass-card glass-rim glass-spot group overflow-hidden rounded-3xl p-3 transition-all duration-300 hover:-translate-y-1"
+                >
                   <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-200/60 dark:bg-white/5">
                     <img src={product.images?.[0] || product.image} alt={product.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                     <button
@@ -1361,7 +1392,7 @@ function App() {
             transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
             onClick={() => setAiOpen(true)}
             aria-label="Open BUO AI shopping assistant"
-            className="glass-ai fixed bottom-4 right-4 z-40 inline-flex min-h-12 items-center gap-2.5 rounded-full px-4 text-sm font-semibold text-zinc-950 transition hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30 active:scale-95 dark:text-white sm:bottom-5 sm:right-5"
+            className="glass-ai glass-rim fixed bottom-4 right-4 z-40 inline-flex min-h-12 items-center gap-2.5 rounded-full px-4 text-sm font-semibold text-zinc-950 transition hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/30 active:scale-95 dark:text-white sm:bottom-5 sm:right-5"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm">
               <Sparkles size={14} />
@@ -1389,7 +1420,7 @@ function App() {
               const projected = info.offset.y + (info.velocity.y / 1000) * (0.99 / (1 - 0.99))
               if (projected > 120) setAiOpen(false)
             }}
-            className="glass-ai fixed inset-x-3 bottom-3 z-50 flex max-h-[min(680px,85vh)] flex-col overflow-hidden rounded-3xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[420px]"
+            className="glass-ai glass-rim fixed inset-x-3 bottom-3 z-50 flex max-h-[min(680px,85vh)] flex-col overflow-hidden rounded-3xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[420px]"
           >
             <div
               onPointerDown={(event) => aiDragControls.start(event)}
